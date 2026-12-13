@@ -253,6 +253,9 @@ macro_rules! retry_function {(
     }
 )}
 
+/// `APPLICATION_VIEW_CLOAK_TYPE` value 2, the shell cloak.
+const CLOAK_TYPE_SHELL: u32 = 2;
+
 impl ComObjects {
     pub const fn new() -> Self {
         Self {
@@ -745,6 +748,12 @@ impl ComObjects {
                 .as_result()?;
         }
         Ok(())
+    }
+
+    #[apply(retry_function)]
+    pub fn set_window_cloak(&self, window: &HWND, cloak: bool) -> Result<()> {
+        let view = self.get_iapplication_view_for_hwnd(window)?;
+        unsafe { view.set_cloak(CLOAK_TYPE_SHELL, i32::from(cloak)).as_result() }
     }
 
     #[apply(retry_function)]

@@ -246,6 +246,13 @@ pub fn unpin_window(hwnd: HWND) -> Result<()> {
     with_com_objects(move |o| o.unpin_window(&hwnd))
 }
 
+/// Cloak (`true`) or uncloak (`false`) a window through its application view in
+/// Explorer. A cloaked window keeps its state and stays visible to
+/// `IsWindowVisible`, but the desktop window manager does not draw it.
+pub fn set_window_cloak(hwnd: HWND, cloak: bool) -> Result<()> {
+    with_com_objects(move |o| o.set_window_cloak(&hwnd, cloak))
+}
+
 /// Is pinned app
 pub fn is_pinned_app(hwnd: HWND) -> Result<bool> {
     with_com_objects(move |o| o.is_pinned_app(&hwnd))
