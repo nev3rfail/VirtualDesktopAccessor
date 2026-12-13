@@ -249,6 +249,19 @@ pub fn unpin_window(hwnd: HWND) -> Result<()> {
 /// Cloak (`true`) or uncloak (`false`) a window through its application view in
 /// Explorer. A cloaked window keeps its state and stays visible to
 /// `IsWindowVisible`, but the desktop window manager does not draw it.
+///
+/// Measured on Windows 10 build 19045. After the call, `DwmGetWindowAttribute`
+/// with `DWMWA_CLOAKED` reports 2 (`DWM_CLOAKED_SHELL`) for a cloaked window
+/// within about 500 ms, and 0 once it is uncloaked; `IsWindowVisible` stays true
+/// throughout. A handle that names no window, or the desktop's `Progman`
+/// window, returns `Error::WindowNotFound`.
+///
+/// Switching desktops clears the cloak: a window cloaked on the current desktop
+/// reports 0 after switching to another desktop and back.
+///
+/// Cloaking a window that lives on a non-current desktop works and reports 2.
+///
+/// Restarting Explorer clears the cloak: the window reports 0 afterwards.
 pub fn set_window_cloak(hwnd: HWND, cloak: bool) -> Result<()> {
     with_com_objects(move |o| o.set_window_cloak(&hwnd, cloak))
 }
